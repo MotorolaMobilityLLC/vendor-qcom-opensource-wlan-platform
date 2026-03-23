@@ -175,6 +175,8 @@ struct cnss_pinctrl_info {
 	int xo_clk_gpio; /*qca6490 only */
 	int sw_ctrl_gpio;
 	int wlan_sw_ctrl_gpio;
+	int sw_ctrl_data_0_gpio;
+	int sw_ctrl_data_1_gpio;
 };
 
 #if IS_ENABLED(CONFIG_MSM_SUBSYSTEM_RESTART)
@@ -365,6 +367,8 @@ enum cnss_driver_event_type {
 	CNSS_DRIVER_EVENT_XO_TRIM_IND,
 	CNSS_DRIVER_EVENT_XDUMP_BT_ARRIVAL,
 	CNSS_DRIVER_EVENT_XDUMP_BT_OVER_WL_REQ,
+	CNSS_DRIVER_EVENT_CALDB_RDDM_SAVE,
+	CNSS_DRIVER_EVENT_CALDB_RDDM_RESTORE,
 	CNSS_DRIVER_EVENT_MAX,
 };
 
@@ -737,7 +741,7 @@ struct cnss_plat_data {
 	struct mbox_client mbox_client_data;
 	struct mbox_chan *mbox_chan;
 	struct qmp *qmp;
-	const char *vreg_ol_cpr, *vreg_ipa;
+	const char *vreg_ol_cpr, *vreg_ipa, *cx_reg_name;
 	const char **pdc_init_table, **vreg_pdc_map, **pmu_vreg_map;
 	int pdc_init_table_len, vreg_pdc_map_len, pmu_vreg_map_len;
 	const char **pdc_mode_vote_table;
@@ -774,6 +778,7 @@ struct cnss_plat_data {
 	int pd_count;
 	bool pm_suspend_in_progress;
 	struct notifier_block pm_notifier;
+	char bdfname_dt[MAX_FIRMWARE_NAME_LEN];
 	struct cnss_xo_trim_config xo_trim_conf;
 	struct cnss_xdump_helper xdump_helper;
 	int direct_cx_data_pin_mode;
@@ -793,6 +798,9 @@ struct cnss_plat_data {
 	struct cnss_wlan_tsf_info tsf_info;
 	bool rc_pm_control;
 	enum cx_modes cx_mode;
+	u32 pmic_auto_headroom;
+	u32 wake_voltage_drop_adjustment;
+	u32 sleep_voltage_drop_adjustment;
 };
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0))
@@ -909,6 +917,7 @@ int cnss_clear_feature_list(struct cnss_plat_data *plat_priv,
 int cnss_get_feature_list(struct cnss_plat_data *plat_priv,
 			  u64 *feature_list);
 int cnss_get_input_gpio_value(struct cnss_plat_data *plat_priv, int gpio_num);
+void cnss_read_gpio_status_on_link_down(struct cnss_plat_data *plat_priv);
 bool cnss_check_driver_loading_allowed(void);
 int cnss_dev_specific_power_on(struct cnss_plat_data *plat_priv);
 void cnss_recovery_handler(struct cnss_plat_data *plat_priv);
@@ -941,6 +950,7 @@ int cnss_set_bidirectional_ack_pdc(struct cnss_plat_data *plat_priv,
 u8 *cnss_debug_direct_cx(struct cnss_plat_data *plat_priv);
 int cnss_cx_voltage_corners_init(struct cnss_plat_data *plat_priv);
 int cnss_xo_trim_perform(struct cnss_xo_trim_config *conf);
+int cnss_caldb_rddm_reuse(struct cnss_plat_data *plat_priv, bool save);
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
 static inline int cnss_timer_delete(struct timer_list *timer)
