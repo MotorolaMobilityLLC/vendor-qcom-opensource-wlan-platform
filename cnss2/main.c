@@ -8103,6 +8103,8 @@ static int cnss_probe(struct platform_device *plat_dev)
 		}
 	}
 
+	cnss_enable_strong_pd(plat_priv);
+
 	ret = cnss_register_esoc(plat_priv);
 	if (ret)
 		goto free_res;
@@ -8126,8 +8128,6 @@ static int cnss_probe(struct platform_device *plat_dev)
 	ret = cnss_debugfs_create(plat_priv);
 	if (ret)
 		goto deinit_dms;
-
-	cnss_enable_strong_pd(plat_priv);
 
 	ret = cnss_misc_init(plat_priv);
 	if (ret)
