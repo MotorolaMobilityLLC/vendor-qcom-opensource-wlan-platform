@@ -15,6 +15,7 @@
 #include <linux/vmalloc.h>
 #include <linux/suspend.h>
 #include <linux/sched.h>
+#include <linux/version.h>
 #include <linux/nmi.h>
 #include <linux/stacktrace.h>
 #include "main.h"
@@ -124,6 +125,17 @@ static DEFINE_SPINLOCK(time_sync_lock);
 
 #define SECOND_DRIVER_SUB_NAME          "cnss2"
 
+/*
+ * struct mhi_channel_config.auto_queue was removed upstream in kernel
+ * v7.0.0. Wrap each struct-literal site with this macro instead of a
+ * repeated inline #if guard.
+ */
+#if (KERNEL_VERSION(7, 0, 0) > LINUX_VERSION_CODE)
+#define CNSS_MHI_AUTO_QUEUE(val) .auto_queue = (val),
+#else
+#define CNSS_MHI_AUTO_QUEUE(val)
+#endif
+
 static const struct mhi_channel_config cnss_mhi_channels[] = {
 	{
 		.num = 0,
@@ -137,7 +149,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 1,
@@ -151,7 +163,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 4,
@@ -165,7 +177,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 5,
@@ -179,7 +191,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 20,
@@ -193,7 +205,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 21,
@@ -207,7 +219,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = true,
+		CNSS_MHI_AUTO_QUEUE(true)
 	},
 /* All MHI satellite config to be at the end of data struct */
 #if IS_ENABLED(CONFIG_MHI_SATELLITE)
@@ -223,7 +235,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 51,
@@ -237,7 +249,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 70,
@@ -251,7 +263,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 71,
@@ -265,7 +277,7 @@ static const struct mhi_channel_config cnss_mhi_channels[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 #endif
 };
@@ -283,7 +295,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 1,
@@ -297,7 +309,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 20,
@@ -311,7 +323,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 21,
@@ -325,7 +337,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = true,
+		CNSS_MHI_AUTO_QUEUE(true)
 	},
 /* All MHI satellite config to be at the end of data struct */
 #if IS_ENABLED(CONFIG_MHI_SATELLITE)
@@ -341,7 +353,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 51,
@@ -355,7 +367,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 70,
@@ -369,7 +381,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 71,
@@ -383,7 +395,7 @@ static const struct mhi_channel_config cnss_mhi_channels_no_diag[] = {
 		.lpm_notify = false,
 		.offload_channel = true,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 #endif
 };
@@ -401,7 +413,7 @@ static const struct mhi_channel_config cnss_mhi_channels_genoa[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 1,
@@ -415,7 +427,7 @@ static const struct mhi_channel_config cnss_mhi_channels_genoa[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 4,
@@ -429,7 +441,7 @@ static const struct mhi_channel_config cnss_mhi_channels_genoa[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 5,
@@ -443,7 +455,7 @@ static const struct mhi_channel_config cnss_mhi_channels_genoa[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 16,
@@ -457,7 +469,7 @@ static const struct mhi_channel_config cnss_mhi_channels_genoa[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = false,
+		CNSS_MHI_AUTO_QUEUE(false)
 	},
 	{
 		.num = 17,
@@ -471,7 +483,7 @@ static const struct mhi_channel_config cnss_mhi_channels_genoa[] = {
 		.lpm_notify = false,
 		.offload_channel = false,
 		.doorbell_mode_switch = false,
-		.auto_queue = true,
+		CNSS_MHI_AUTO_QUEUE(true)
 	},
 };
 
@@ -5104,7 +5116,7 @@ static int cnss_pci_resume(struct device *dev)
 		goto out;
 
 	if (plat_priv->pwr_ctrl_mode == CNSS_POWER_CTRL_SCMI) {
-		/* pcie link have been resume by pcie bus pm */
+		/* pcie link has been resumed by pcie bus pm */
 		pci_priv->pci_link_state = PCI_LINK_UP;
 		goto out;
 	}
@@ -5117,11 +5129,12 @@ static int cnss_pci_resume(struct device *dev)
 		ret = cnss_pci_resume_bus(pci_priv);
 		mutex_unlock(&pci_priv->bus_lock);
 		if (ret)
-			goto out;
+			goto clear_flag;
 	}
 
 	ret = cnss_pci_resume_driver(pci_priv);
 
+clear_flag:
 	pci_priv->drv_connected_last = 0;
 	clear_bit(CNSS_IN_SUSPEND_RESUME, &plat_priv->driver_state);
 
@@ -6981,8 +6994,10 @@ static int cnss_pci_enable_msi(struct cnss_pci_data *pci_priv)
 {
 	int ret = 0;
 	struct pci_dev *pci_dev = pci_priv->pci_dev;
+	struct cnss_plat_data *plat_priv = pci_priv->plat_priv;
 	int num_vectors;
 	struct cnss_msi_config *msi_config;
+	unsigned int irq_flag = PCI_IRQ_MSI;
 
 	if (pci_priv->device_id == QCA6174_DEVICE_ID)
 		return 0;
@@ -7005,19 +7020,13 @@ static int cnss_pci_enable_msi(struct cnss_pci_data *pci_priv)
 		goto out;
 	}
 
-	switch (pci_priv->device_id) {
-	case COLOGNE_DEVICE_ID:
-		num_vectors = pci_alloc_irq_vectors(pci_dev,
-						    msi_config->total_vectors,
-						    msi_config->total_vectors,
-						    PCI_IRQ_MSI | PCI_IRQ_MSIX);
-		break;
-	default:
-		num_vectors = pci_alloc_irq_vectors(pci_dev,
-						    msi_config->total_vectors,
-						    msi_config->total_vectors,
-						    PCI_IRQ_MSI);
-	}
+	if (plat_priv && plat_priv->msix_supported)
+		irq_flag |= PCI_IRQ_MSIX;
+
+	num_vectors = pci_alloc_irq_vectors(pci_dev,
+					    msi_config->total_vectors,
+					    msi_config->total_vectors,
+					    irq_flag);
 	if ((num_vectors != msi_config->total_vectors) &&
 	    !cnss_pci_fallback_one_msi(pci_priv, &num_vectors)) {
 		cnss_pr_err("Failed to get enough MSI vectors (%d), available vectors = %d",
@@ -7538,6 +7547,7 @@ retry:
 	cnss_mhi_debug_reg_dump(pci_priv);
 	cnss_pci_bhi_debug_reg_dump(pci_priv);
 	cnss_pci_soc_scratch_reg_dump(pci_priv);
+	cnss_pci_soc_reset_cause_reg_dump(pci_priv);
 
 recovery:
 	cnss_schedule_recovery(&pci_priv->pci_dev->dev,
@@ -7627,6 +7637,7 @@ retry:
 	cnss_mhi_debug_reg_dump(pci_priv);
 	cnss_pci_bhi_debug_reg_dump(pci_priv);
 	cnss_pci_soc_scratch_reg_dump(pci_priv);
+	cnss_pci_soc_reset_cause_reg_dump(pci_priv);
 
 	if (!cnss_pci_assert_host_sol(pci_priv))
 		return 0;
@@ -8297,6 +8308,7 @@ static void cnss_dev_rddm_timeout_hdlr(struct timer_list *t)
 		cnss_mhi_debug_reg_dump(pci_priv);
 		cnss_pci_bhi_debug_reg_dump(pci_priv);
 		cnss_pci_soc_scratch_reg_dump(pci_priv);
+		cnss_pci_soc_reset_cause_reg_dump(pci_priv);
 		cnss_schedule_recovery(&pci_priv->pci_dev->dev,
 				       CNSS_REASON_TIMEOUT);
 		return;
@@ -8322,6 +8334,7 @@ static void cnss_dev_rddm_timeout_hdlr(struct timer_list *t)
 		cnss_mhi_debug_reg_dump(pci_priv);
 		cnss_pci_bhi_debug_reg_dump(pci_priv);
 		cnss_pci_soc_scratch_reg_dump(pci_priv);
+		cnss_pci_soc_reset_cause_reg_dump(pci_priv);
 
 		if (!cnss_pci_assert_host_sol(pci_priv))
 			return;
