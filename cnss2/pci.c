@@ -4749,6 +4749,20 @@ int cnss_wlan_register_driver(struct cnss_wlan_driver *driver_ops)
 	schedule_delayed_work(&plat_priv->wlan_reg_driver_work,
 			      msecs_to_jiffies(timeout));
 	cnss_pr_info("WLAN register driver deferred for Calibration\n");
+
+    /* If user-space already declared the file-system ready (fs_ready == 1)
+     * before this registration occurred, catch up and trigger cold boot now.
+     */
+	if (test_bit(CNSS_FS_READY, &plat_priv->driver_state)) {
+		cnss_pr_info("Late driver registration:Trigger cold boot cal start event.\n");
+
+		ret = cnss_driver_event_post(plat_priv,
+			CNSS_DRIVER_EVENT_COLD_BOOT_CAL_START, 0, NULL);
+		if (ret) {
+			cnss_pr_err("Failed to post COLD_BOOT_CAL_START, ret=%d\n", ret);
+		}
+	}
+
 	return 0;
 register_driver:
 	reinit_completion(&plat_priv->power_up_complete);
