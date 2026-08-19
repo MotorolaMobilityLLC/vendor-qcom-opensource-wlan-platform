@@ -11,7 +11,12 @@
 #include <linux/module.h>
 #include <linux/msi.h>
 #include <linux/of.h>
+#include <linux/version.h>
+#if (KERNEL_VERSION(7, 1, 0) > LINUX_VERSION_CODE)
 #include <linux/of_gpio.h>
+#else
+#include <linux/gpio/consumer.h>
+#endif
 #include <linux/vmalloc.h>
 #include <linux/suspend.h>
 #include <linux/sched.h>
@@ -2554,8 +2559,13 @@ static void cnss_pci_dump_sram(struct cnss_pci_data *pci_priv)
 static int cnss_pci_handle_mhi_poweron_timeout(struct cnss_pci_data *pci_priv)
 {
 	struct cnss_plat_data *plat_priv = pci_priv->plat_priv;
+	int ret = 0;
 
 	cnss_fatal_err("MHI power up returns timeout\n");
+
+	ret = cnss_pci_check_link_status(pci_priv);
+	if (ret)
+		return ret;
 
 	if (cnss_mhi_scan_rddm_cookie(pci_priv, DEVICE_RDDM_COOKIE) ||
 	    cnss_get_dev_sol_value(plat_priv) > 0) {
@@ -8520,6 +8530,10 @@ static int cnss_mhi_bw_scale(struct mhi_controller *mhi_ctrl,
 
 	pci_priv->def_link_speed = link_info->target_link_speed;
 	pci_priv->def_link_width = link_info->target_link_width;
+	/* Keep cur_link_speed in sync too; def_ and cur_ could converge
+	 * into a single field later, but are tracked separately for now.
+	 */
+	pci_priv->cur_link_speed = link_info->target_link_speed;
 
 	return 0;
 }
@@ -9641,6 +9655,35 @@ void cnss_pci_deinit(struct cnss_plat_data *plat_priv)
 	}
 }
 
+#if (KERNEL_VERSION(7, 1, 0) <= LINUX_VERSION_CODE)
+/*
+ * struct image_info's mhi_buf became a flexible array member upstream in
+ * kernel 7.1.0, which is always embedded in the struct allocation and can
+ * never be NULL, so only the entries count is worth validating here.
+ */
+static bool cnss_pci_rddm_image_invalid(struct image_info *rddm_image)
+{
+	if (rddm_image->entries <= 1) {
+		cnss_pr_err("Invalid RDDM image: entries=%d\n",
+			    rddm_image->entries);
+		return true;
+	}
+
+	return false;
+}
+#else
+static bool cnss_pci_rddm_image_invalid(struct image_info *rddm_image)
+{
+	if (rddm_image->entries <= 1 || !rddm_image->mhi_buf) {
+		cnss_pr_err("Invalid RDDM image: entries=%d, mhi_buf=%pK\n",
+			    rddm_image->entries, rddm_image->mhi_buf);
+		return true;
+	}
+
+	return false;
+}
+#endif
+
 u8 **cnss_pci_collect_rddm_seg_info(struct cnss_pci_data *pci_priv,
 				    u32 *rddm_entries,
 				    u32 *rddm_seg_len)
@@ -9668,11 +9711,8 @@ u8 **cnss_pci_collect_rddm_seg_info(struct cnss_pci_data *pci_priv,
 	}
 
 	/* Validate RDDM image entries and buffer */
-	if (rddm_image->entries <= 1 || !rddm_image->mhi_buf) {
-		cnss_pr_err("Invalid RDDM image: entries=%d, mhi_buf=%pK\n",
-			    rddm_image->entries, rddm_image->mhi_buf);
+	if (cnss_pci_rddm_image_invalid(rddm_image))
 		return NULL;
-	}
 
 	/* Allocate array to hold segment pointers */
 	seg_array = vzalloc(sizeof(u8 *) * (rddm_image->entries - 1));
